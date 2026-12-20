@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STVN — Strongly Typed Value Notation (2.0.1 GA)</title>
+  <meta name="description" content="Strongly Typed Value Notation (STVN 2.0.1 GA): A statically typed data language, schema system, and zero-copy binary wire format built for Value-Oriented Programming.">
+  <meta property="og:title" content="STVN — Strongly Typed Value Notation (2.0.1 GA)">
+  <meta property="og:description" content="Eliminate serialization boundary amnesia. Deterministic schemas, zero-null payloads, opaque nominal branding, and zero-copy binary codecs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://stvnadore.org/">
+  <link rel="canonical" href="https://stvnadore.org/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1120'/%3E%3Ctext x='10' y='44' font-family='monospace' font-weight='700' font-size='34' fill='%2338bdf8'%3E:%3C/text%3E%3Ctext x='28' y='44' font-family='monospace' font-weight='700' font-size='32' fill='%2334d399'%3E%23%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #0f172a;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --typic: #38bdf8;
+      --value: #34d399;
+      --warn: #f87171;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 42%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    a { color: var(--typic); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 17, 32, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+    .brand:hover { text-decoration: none; }
+    .sigil-badge {
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.95rem;
+    }
+    .t-col { color: var(--typic); }
+    .v-col { color: var(--value); }
+    .version-pill {
+      font-size: 0.75rem;
+      font-family: var(--mono);
+      color: var(--value);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    .hero {
+      padding: 4.25rem 0 3rem;
+      text-align: left;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--value);
+      margin-bottom: 0.85rem;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.15rem;
+      max-width: 850px;
+    }
+    .subtitle {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 2rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.68rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border-hi);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover {
+      text-decoration: none;
+      border-color: var(--typic);
+      background: #172033;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: #7dd3fc;
+    }
+
+    section { padding: 2.5rem 0; }
+    h2 {
+      font-size: 1.45rem;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    .section-lead {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.25rem;
+    }
+    .code-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .code-panel.stvn-panel { border-color: rgba(56, 189, 248, 0.45); }
+    .panel-head {
+      padding: 0.65rem 1rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tag-lossy { color: var(--warn); }
+    .tag-sound { color: var(--value); }
+    pre {
+      padding: 1.1rem;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      color: #cbd5e1;
+      flex: 1;
+    }
+    .c-com { color: #64748b; }
+    .c-str { color: #fde68a; }
+    .c-num { color: #c4b5fd; }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1rem;
+    }
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+    }
+    .pillar h3 {
+      font-size: 0.98rem;
+      margin-bottom: 0.45rem;
+      font-family: var(--mono);
+      color: var(--typic);
+    }
+    .pillar p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.15rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .card:hover { border-color: var(--border-hi); }
+    .card-title {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+    .card p { font-size: 0.9rem; color: var(--muted); }
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      font-family: var(--mono);
+    }
+
+    .docs-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 0.9rem;
+    }
+    .doc-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+    }
+    .doc-item strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+    .doc-item span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 3rem;
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: rgba(30, 41, 59, 0.75);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://stvnadore.org/">
+        <span class="sigil-badge"><span class="t-col">:</span><span class="v-col">#</span></span>
+        <span>STVN</span>
+        <span class="version-pill">v2.0.1 GA</span>
+      </a>
+      <nav class="nav-links">
+        <a href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">Language Spec</a>
+        <a href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/foundations/STVN-VOP-MANIFESTO.md">VOP Manifesto</a>
+        <a href="https://plugins.jetbrains.com/plugin/34095-stvn-language-support">IntelliJ Plugin</a>
+        <a href="https://notebook.google.com/notebook/9fd18d42-776e-4d22-bc4c-4b0df7a7cbf8">Study Notebook</a>
+        <a href="https://github.com/chaotic3quilibrium/stvnadore-core">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Value-Oriented Programming on the Wire</div>
+      <h1>Strongly Typed Value Notation</h1>
+      <p class="subtitle">
+        Traditional formats like JSON and YAML suffer total proof amnesia at process boundaries.
+        STVN preserves nominal types, zero-null invariants, exact numeric and temporal semantics,
+        and 1:1 SHA-256 schema identity across text (<code class="inline">.stvn</code>) and zero-copy binary (<code class="inline">.stvn_b</code>) streams.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/chaotic3quilibrium/stvnadore-core">Explore stvnadore-core</a>
+        <a class="btn" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">Read 2.0.1 Spec</a>
+        <a class="btn" href="https://plugins.jetbrains.com/plugin/34095-stvn-language-support">JetBrains Marketplace</a>
+        <a class="btn" href="https://notebook.google.com/notebook/9fd18d42-776e-4d22-bc4c-4b0df7a7cbf8">STVN vs. JSON Gemini Notebook</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>Cure Serialization Boundary Amnesia</h2>
+      <p class="section-lead">
+        Dual-track sigils separate the <code class="inline">:Typic</code> track from the <code class="inline">#Value</code> track—no infix colons, no commas, and no <code class="inline">null</code> keyword.
+      </p>
+      <div class="compare-grid">
+        <div class="code-panel">
+          <div class="panel-head">
+            <span>delivery_zone.json</span>
+            <span class="tag-lossy">Level 0: Untyped Wire Primitives</span>
+          </div>
+<pre>{
+  <span class="c-com">// [lat, lon] or [lon, lat]? Nullable?</span>
+  <span class="c-com">// Duplicate vertices? NaN or -0.0 drift?</span>
+  <span class="c-str">"zoneId"</span>: <span class="c-str">"irving-sector-04"</span>,
+  <span class="c-str">"boundary"</span>: [
+    [<span class="c-num">32.8140</span>, <span class="c-num">-96.9489</span>],
+    [<span class="c-num">32.8295</span>, <span class="c-num">-96.9489</span>],
+    [<span class="c-num">32.8295</span>, <span class="c-num">-96.9210</span>],
+    [<span class="c-num">32.8140</span>, <span class="c-num">-96.9210</span>]
+  ]
+}</pre>
+        </div>
+
+        <div class="code-panel stvn-panel">
+          <div class="panel-head">
+            <span>delivery_zone.geo.stvn</span>
+            <span class="tag-sound">STVN 2.0.1 Hermetic Payload</span>
+          </div>
+<pre>{
+  <span class="t-col">:meta</span> {
+    <span class="v-col">#name</span> <span class="c-str">"delivery_zone"</span>
+    <span class="v-col">#domain</span> <span class="c-str">"geo"</span>
+    <span class="v-col">#kind</span> <span class="v-col">#BODY</span>
+  }
+  <span class="t-col">:defs</span> {
+    <span class="t-col">:use</span> [ <span class="t-col">:org/stvnadore/prelude</span> { <span class="v-col">#strip</span> } ]
+
+    <span class="t-col">:ZoneId</span> { <span class="v-col">#minSize</span> <span class="c-num">1</span> <span class="v-col">#maxSize</span> <span class="c-num">32</span> <span class="v-col">#regex</span> <span class="c-str">"^[a-z0-9-]+$"</span> } <span class="t-col">:String</span>
+    <span class="t-col">:GeoPoint</span> { <span class="v-col">#equatable</span> <span class="v-col">#TRUE</span> } <span class="t-col">:Tuple</span>(<span class="t-col">:Latitude</span> <span class="t-col">:Longitude</span>)
+    <span class="t-col">:VertexRing</span> { <span class="v-col">#minSize</span> <span class="c-num">3</span> } <span class="t-col">:Set</span>(<span class="t-col">:GeoPoint</span>)
+    <span class="t-col">:DeliveryZone</span> <span class="t-col">:Tuple</span>(<span class="t-col">:ZoneId</span> <span class="t-col">:VertexRing</span>)
+  }
+  <span class="t-col">:type</span> <span class="t-col">:DeliveryZone</span>
+  <span class="t-col">:body</span> (
+    <span class="c-str">"irving-sector-04"</span>
+    [
+      (<span class="c-num">32.8140</span> <span class="c-num">-96.9489</span>)
+      (<span class="c-num">32.8295</span> <span class="c-num">-96.9489</span>)
+      (<span class="c-num">32.8295</span> <span class="c-num">-96.9210</span>)
+      (<span class="c-num">32.8140</span> <span class="c-num">-96.9210</span>)
+    ]
+  )
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Integrity by Default &amp; Integrity by Design</h2>
+      <p class="section-lead">
+        Built around six orthogonal base kernel primitives (<code class="inline">:Boolean</code>, <code class="inline">:Int</code>, <code class="inline">:Float</code>, <code class="inline">:String</code>, <code class="inline">:TimeEpoch</code>, <code class="inline">:DateTime</code>) and algebraic product/sum constructors.
+      </p>
+      <div class="pillars">
+        <div class="pillar">
+          <h3>Zero-Null Grammar</h3>
+          <p><code class="inline">null</code> and uninitialized states do not exist in STVN. Optionality must be modeled explicitly via <code class="inline">:Option(T)</code>, <code class="inline">:Either(L R)</code>, or <code class="inline">:Union(...)</code>.</p>
+        </div>
+        <div class="pillar">
+          <h3>Finite Numeric Totality</h3>
+          <p>Core <code class="inline">:Float</code> banishes <code class="inline">NaN</code>, <code class="inline">±Infinity</code>, and <code class="inline">-0.0</code> across text and binary frames, while arbitrary bit-width <code class="inline">:Int</code> and <code class="inline">{ #exact } :Float</code> enforce discrete <code class="inline">[minIncl, maxExcl)</code> bounds.</p>
+        </div>
+        <div class="pillar">
+          <h3>1:1 CAS Nominal Branding</h3>
+          <p>Nominal definitions mint opaque type brands (<code class="inline">:Latitude</code> != <code class="inline">:Longitude</code>) with a bijective 1:1 SHA-256 Content-Addressable Storage schema fingerprint.</p>
+        </div>
+        <div class="pillar">
+          <h3>Zero-Copy .stvn_b Wire Codec</h3>
+          <p>Indexed post-order binary framing with 9-pathway Control Byte schema verification and tripartite <code class="inline">#offset</code>, <code class="inline">#zoned</code>, and <code class="inline">#audited</code> temporal fidelity.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>The STVN 2.0.1 Ecosystem</h2>
+      <p class="section-lead">Four modular Java 21+ repositories engineered under <code class="inline">@NullMarked</code> and <code class="inline">-Xlint:all -Werror</code> soundness discipline.</p>
+      <div class="repo-grid">
+        <div class="card">
+          <div>
+            <div class="card-title">stvnadore-core</div>
+            <p>Reference ANTLR4 compiler, 4-pass Pure-IR validator, canonical source &amp; IR formatters, SHA-256 CAS hasher, and zero-copy <code class="inline">.stvn_b</code> binary codecs.</p>
+          </div>
+          <div class="card-links">
+            <a href="https://github.com/chaotic3quilibrium/stvnadore-core">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">stvnadore-plugin</div>
+            <p>JetBrains IntelliJ IDEA language support featuring live multi-pass diagnostics, inlay sum-type hints, facet sorting, and canonical formatting.</p>
+          </div>
+          <div class="card-links">
+            <a href="https://plugins.jetbrains.com/plugin/34095-stvn-language-support">JetBrains Marketplace &rarr;</a>
+            <a href="https://github.com/chaotic3quilibrium/stvnadore-plugin">Source &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">stvnadore-repository</div>
+            <p>Content-Addressable Storage (CAS) schema registry enforcing the 1:1 nominal bijectivity law and zero-trust SHA-256 ingress gates.</p>
+          </div>
+          <div class="card-links">
+            <a href="https://github.com/chaotic3quilibrium/stvnadore-repository">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <div class="card-title">stvnadore-app-showcase-chess</div>
+            <p>End-to-end showcase application demonstrating VOP domain modeling, algebraic sum types, and STVN persistence in practice.</p>
+          </div>
+          <div class="card-links">
+            <a href="https://github.com/chaotic3quilibrium/stvnadore-app-showcase-chess">GitHub Repo &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Specifications, Foundations &amp; Companion Tools</h2>
+      <div class="docs-list">
+        <a class="doc-item" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">
+          <strong>STVN 2.0.1 Language Specification</strong>
+          <span>Normative grammar, 5-tier facet matrix, CAS bijectivity, and binary wire layout.</span>
+        </a>
+        <a class="doc-item" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/foundations/STVN-VOP-MANIFESTO.md">
+          <strong>The STVN VOP Manifesto</strong>
+          <span>Dual Integrity Postures, the 3NF Normalization Paradox, and enforcement heuristics.</span>
+        </a>
+        <a class="doc-item" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/SOUNDNESS_BOUNDARIES.md">
+          <strong>Null Isolation &amp; Soundness Boundaries</strong>
+          <span>Three-tier <code class="inline">@NullMarked</code> architecture for human and AI-assisted codebases.</span>
+        </a>
+        <a class="doc-item" href="https://notebook.google.com/notebook/9fd18d42-776e-4d22-bc4c-4b0df7a7cbf8">
+          <strong>STVN vs. JSON &amp; JSON Schema Study Notebook</strong>
+          <span>Interactive Google Gemini Notebook with briefings, mind map, and audio deep dive.</span>
+        </a>
+        <a class="doc-item" href="https://github.com/chaotic3quilibrium/deus-ex-java">
+          <strong>deus-ex-java (Java 17+ VOP Library)</strong>
+          <span>Refined scalars, unmodifiable non-empty collections, and <code class="inline">Either</code> boundary factories.</span>
+        </a>
+        <a class="doc-item" href="https://gist.github.com/chaotic3quilibrium/49bb88634a25b0cd0dec16a5c4c1b3d5">
+          <strong>Spatial 2D Proof Staircase (Runnable Gist)</strong>
+          <span>From <code class="inline">Latitude</code>/<code class="inline">Longitude</code> axioms to an exact <code class="inline">SimplePolygon</code> proof in Java.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>STVN (Strongly Typed Value Notation) &middot; Created by Jim O'Flaherty (<a href="https://github.com/chaotic3quilibrium">@chaotic3quilibrium</a>)</div>
+      <div>Keep your types <em>strong</em> and your buckets DRY.</div>
+    </div>
+  </footer>
+</body>
+</html>
