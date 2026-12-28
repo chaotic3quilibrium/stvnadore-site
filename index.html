@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>STVN — Strongly Typed Value Notation (2.0.1 GA)</title>
-  <meta name="description" content="Strongly Typed Value Notation (STVN 2.0.1 GA): A statically typed data language, schema system, and zero-copy binary wire format built for Value-Oriented Programming.">
-  <meta property="og:title" content="STVN — Strongly Typed Value Notation (2.0.1 GA)">
+  <title>STVN — Strongly Typed Value Notation (2.1.0 GA)</title>
+  <meta name="description" content="Strongly Typed Value Notation (STVN 2.1.0 GA): A statically typed data language, Pure-STVN schema registry ecosystem, and zero-copy binary wire format built for Value-Oriented Programming.">
+  <meta property="og:title" content="STVN — Strongly Typed Value Notation (2.1.0 GA)">
   <meta property="og:description" content="Eliminate serialization boundary amnesia. Deterministic schemas, zero-null payloads, opaque nominal branding, and zero-copy binary codecs.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://stvnadore.org/">
@@ -165,7 +165,7 @@
 
     .compare-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
       gap: 1.25rem;
     }
     .code-panel {
@@ -226,7 +226,7 @@
 
     .repo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
       gap: 1.15rem;
     }
     .card {
@@ -247,6 +247,21 @@
       color: var(--text);
       margin-bottom: 0.4rem;
     }
+    .card-coords {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--value);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      margin-bottom: 0.65rem;
+      overflow-wrap: anywhere;
+    }
+    .card-coords span {
+      display: block;
+    }
     .card p { font-size: 0.9rem; color: var(--muted); }
     .card-links {
       display: flex;
@@ -258,7 +273,7 @@
 
     .docs-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
       gap: 0.9rem;
     }
     .doc-item {
@@ -306,10 +321,11 @@
       <a class="brand" href="https://stvnadore.org/">
         <span class="sigil-badge"><span class="t-col">:</span><span class="v-col">#</span></span>
         <span>STVN</span>
-        <span class="version-pill">v2.0.1 GA</span>
+        <span class="version-pill">v2.1.0 GA</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Primary">
         <a href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">Language Spec</a>
+        <a href="https://github.com/chaotic3quilibrium/stvnadore-repository/blob/main/docs/architecture/STVN_REPOSITORY_SPEC.md">Repository Spec</a>
         <a href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/foundations/STVN-VOP-MANIFESTO.md">VOP Manifesto</a>
         <a href="https://plugins.jetbrains.com/plugin/34095-stvn-language-support">IntelliJ Plugin</a>
         <a href="https://notebook.google.com/notebook/9fd18d42-776e-4d22-bc4c-4b0df7a7cbf8">Study Notebook</a>
@@ -329,7 +345,7 @@
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/chaotic3quilibrium/stvnadore-core">Explore stvnadore-core</a>
-        <a class="btn" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">Read 2.0.1 Spec</a>
+        <a class="btn" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">Read 2.1.0 Spec</a>
         <a class="btn" href="https://plugins.jetbrains.com/plugin/34095-stvn-language-support">JetBrains Marketplace</a>
         <a class="btn" href="https://notebook.google.com/notebook/9fd18d42-776e-4d22-bc4c-4b0df7a7cbf8">STVN vs. JSON Gemini Notebook</a>
       </div>
@@ -362,7 +378,7 @@
         <div class="code-panel stvn-panel">
           <div class="panel-head">
             <span>delivery_zone.geo.stvn</span>
-            <span class="tag-sound">STVN 2.0.1 Hermetic Payload</span>
+            <span class="tag-sound">STVN 2.1.0 Hermetic Payload</span>
           </div>
 <pre>{
   <span class="t-col">:meta</span> {
@@ -375,7 +391,7 @@
 
     <span class="t-col">:ZoneId</span> { <span class="v-col">#minSize</span> <span class="c-num">1</span> <span class="v-col">#maxSize</span> <span class="c-num">32</span> <span class="v-col">#regex</span> <span class="c-str">"^[a-z0-9-]+$"</span> } <span class="t-col">:String</span>
     <span class="t-col">:GeoPoint</span> { <span class="v-col">#equatable</span> <span class="v-col">#TRUE</span> } <span class="t-col">:Tuple</span>(<span class="t-col">:Latitude</span> <span class="t-col">:Longitude</span>)
-    <span class="t-col">:VertexRing</span> { <span class="v-col">#minSize</span> <span class="c-num">3</span> } <span class="t-col">:Set</span>(<span class="t-col">:GeoPoint</span>)
+    <span class="t-col">:VertexRing</span> { <span class="v-col">#minSize</span> <span class="c-num">3</span> <span class="v-col">#maxSize</span> <span class="c-num">1024</span> } <span class="t-col">:Set</span>(<span class="t-col">:GeoPoint</span>)
     <span class="t-col">:DeliveryZone</span> <span class="t-col">:Tuple</span>(<span class="t-col">:ZoneId</span> <span class="t-col">:VertexRing</span>)
   }
   <span class="t-col">:type</span> <span class="t-col">:DeliveryZone</span>
@@ -419,15 +435,17 @@
     </section>
 
     <section>
-      <h2>The STVN 2.0.1 Ecosystem</h2>
+      <h2>The STVN 2.1.0 Ecosystem</h2>
       <p class="section-lead">Four modular Java 21+ repositories engineered under <code class="inline">@NullMarked</code> and <code class="inline">-Xlint:all -Werror</code> soundness discipline.</p>
       <div class="repo-grid">
         <div class="card">
           <div>
             <div class="card-title">stvnadore-core</div>
-            <p>Reference ANTLR4 compiler, 4-pass Pure-IR validator, canonical source &amp; IR formatters, SHA-256 CAS hasher, and zero-copy <code class="inline">.stvn_b</code> binary codecs.</p>
+            <div class="card-coords"><span>io.github.chaotic3quilibrium:stvnadore-core:2.1.0</span></div>
+            <p>Java 21 <code class="inline">@NullMarked</code> Pure-IR compiler, 4-package (55-symbol) IEEE-754 &amp; RFC 8259 JSON Prelude, bundled <code class="inline">repo_api_v1.stvn_repo.stvn_d</code> control-plane schema, <code class="inline">StvnCatalogSchemaValidator</code>, <code class="inline">.stvn_di &rarr; .stvn_d</code> pretty CAS projector, formatters, and zero-copy <code class="inline">.stvn_b</code> / <code class="inline">.stvn_bd</code> wire codecs.</p>
           </div>
           <div class="card-links">
+            <a href="https://central.sonatype.com/artifact/io.github.chaotic3quilibrium/stvnadore-core">Maven Central &rarr;</a>
             <a href="https://github.com/chaotic3quilibrium/stvnadore-core">GitHub Repo &rarr;</a>
           </div>
         </div>
@@ -435,7 +453,8 @@
         <div class="card">
           <div>
             <div class="card-title">stvnadore-plugin</div>
-            <p>JetBrains IntelliJ IDEA language support featuring live multi-pass diagnostics, inlay sum-type hints, facet sorting, and canonical formatting.</p>
+            <div class="card-coords"><span>JetBrains Marketplace: 34095-stvn-language-support</span></div>
+            <p>IntelliJ Platform 2025.3+ language support with 30 inspections, 15 intentions, 19 <code class="inline">BGT</code> actions/groups, 3-tier OS <code class="inline">PasswordSafe</code> registry profiles, Pre-Publish Review &amp; 409 side-by-side Diff Viewer, <code class="inline">LOCAL_SANDBOX</code> draft rebinding, undoable Nominal Epoch Evolution, and <code class="inline">Browse Remote Schema Registry...</code> + <code class="inline">Ctrl+Alt+N</code> Namespace Browser popups.</p>
           </div>
           <div class="card-links">
             <a href="https://plugins.jetbrains.com/plugin/34095-stvn-language-support">JetBrains Marketplace &rarr;</a>
@@ -446,9 +465,15 @@
         <div class="card">
           <div>
             <div class="card-title">stvnadore-repository</div>
-            <p>Content-Addressable Storage (CAS) schema registry enforcing the 1:1 nominal bijectivity law and zero-trust SHA-256 ingress gates.</p>
+            <div class="card-coords">
+              <span>io.github.chaotic3quilibrium:stvnadore-repository-client:2.1.0</span>
+              <span>io.github.chaotic3quilibrium:stvnadore-repository-server:2.1.0</span>
+            </div>
+            <p>Two-module Pure-STVN registry reactor&mdash;unshaded zero-dependency Java 21 client SDK + <code class="inline">StvnRegistryCli</code> (<code class="inline">-cli</code> classifier) and Javalin 6 2/64 CAS + PostgreSQL 15+ / H2 catalog server exchanging Strategy <code class="inline">0x07</code> (<code class="inline">0x87</code>) <code class="inline">application/stvn-bin</code> and hermetic <code class="inline">application/stvn</code> (0 JSON/Jackson), with <code class="inline">supersedes_cas_hash</code> lineage, <code class="inline">LOCAL_SANDBOX</code> <code class="inline">If-Match-CAS</code> draft rebinding, scoped Bearer <code class="inline">#domain</code> ACLs, and <code class="inline">/wire-sha256/</code> + <code class="inline">/wire-uuid/</code> wire discovery.</p>
           </div>
           <div class="card-links">
+            <a href="https://central.sonatype.com/artifact/io.github.chaotic3quilibrium/stvnadore-repository-client">Client Central &rarr;</a>
+            <a href="https://central.sonatype.com/artifact/io.github.chaotic3quilibrium/stvnadore-repository-server">Server Central &rarr;</a>
             <a href="https://github.com/chaotic3quilibrium/stvnadore-repository">GitHub Repo &rarr;</a>
           </div>
         </div>
@@ -456,9 +481,11 @@
         <div class="card">
           <div>
             <div class="card-title">stvnadore-app-showcase-chess</div>
-            <p>End-to-end showcase application demonstrating VOP domain modeling, algebraic sum types, and STVN persistence in practice.</p>
+            <div class="card-coords"><span>io.github.chaotic3quilibrium:stvnadore-app-showcase-chess:2.1.0</span></div>
+            <p>Reference VOP FIDE chess engine, pure-IR domain mapping, wire benchmarker, Pure-STVN <code class="inline">stvnadore-repository-client</code> integration, and autonomous cold Strategy <code class="inline">0x07</code> (<code class="inline">0x87</code>) binary wire decoding via <code class="inline">/api/v1/schemas/wire-sha256/{typeHash}</code>.</p>
           </div>
           <div class="card-links">
+            <a href="https://central.sonatype.com/artifact/io.github.chaotic3quilibrium/stvnadore-app-showcase-chess">Maven Central &rarr;</a>
             <a href="https://github.com/chaotic3quilibrium/stvnadore-app-showcase-chess">GitHub Repo &rarr;</a>
           </div>
         </div>
@@ -469,8 +496,12 @@
       <h2>Specifications, Foundations &amp; Companion Tools</h2>
       <div class="docs-list">
         <a class="doc-item" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/architecture/STVN_LANGUAGE_SPEC.md">
-          <strong>STVN 2.0.1 Language Specification</strong>
+          <strong>STVN 2.1.0 Language Specification</strong>
           <span>Normative grammar, 5-tier facet matrix, CAS bijectivity, and binary wire layout.</span>
+        </a>
+        <a class="doc-item" href="https://github.com/chaotic3quilibrium/stvnadore-repository/blob/main/docs/architecture/STVN_REPOSITORY_SPEC.md">
+          <strong>STVN 2.1.0 Schema Repository Specification</strong>
+          <span>Pure-STVN control-plane wire protocol (STVN-SPEC-REPO-03), 2/64 CAS shards, lineage DAG, and Strategy 0x06/0x07 wire discovery.</span>
         </a>
         <a class="doc-item" href="https://github.com/chaotic3quilibrium/stvnadore-core/blob/main/docs/foundations/STVN-VOP-MANIFESTO.md">
           <strong>The STVN VOP Manifesto</strong>

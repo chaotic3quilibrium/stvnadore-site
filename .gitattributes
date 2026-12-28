@@ -1,1 +1,7 @@
-* text=auto eol=lf
+# Default all text files in stvnadore-site to Unix LF across all OS checkouts
+*             text=auto eol=lf
+*.html        text eol=lf
+*.md          text eol=lf
+CNAME         text eol=lf
+.editorconfig text eol=lf
+.gitignore    text eol=lf
